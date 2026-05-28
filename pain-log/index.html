@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="妙妙">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>妙妙手疼记录</title>
+<title>手疼记录</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -70,7 +70,7 @@
 </head>
 <body>
 
-<button onclick="record()">妙妙<br>手疼</button>
+<button onclick="record()">手疼</button>
 
 <div class="hint">
   点一下 → <span>自动跳转日历</span><br>
@@ -109,13 +109,13 @@ function record() {
     'BEGIN:VEVENT\r\n' +
     'DTSTART:' + fmt(now) + '\r\n' +
     'DTEND:' + fmt(end) + '\r\n' +
-    'SUMMARY:妙妙手疼\r\n' +
-    'DESCRIPTION:妙妙手疼记录\\n记录时间：' +
+    'SUMMARY:手疼\r\n' +
+    'DESCRIPTION:手疼记录\\n记录时间：' +
       now.toLocaleString('zh-CN', {hour:'2-digit',minute:'2-digit'}) + '\r\n' +
     'BEGIN:VALARM\r\n' +
     'TRIGGER:-PT0M\r\n' +
     'ACTION:DISPLAY\r\n' +
-    'DESCRIPTION:妙妙说手疼\r\n' +
+    'DESCRIPTION:手疼\r\n' +
     'END:VALARM\r\n' +
     'END:VEVENT\r\n' +
 
