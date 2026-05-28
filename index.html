@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="停车提醒">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>停车费提醒</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    background: #000;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 24px;
+    text-align: center;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  button {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: 4px solid #34C759;
+    background: #111;
+    color: #34C759;
+    font-size: 36px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button:active {
+    background: #34C759;
+    color: #000;
+    transform: scale(0.95);
+  }
+  .hint {
+    margin-top: 32px;
+    color: #666;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .hint span { color: #34C759; }
+</style>
+</head>
+<body>
+
+<button onclick="start()">开始<br>停车</button>
+
+<div class="hint">
+  点击后 <span>自动跳转日历</span> 添加提醒<br>
+  2 条提醒 · 第 3h45m · 第 7h45m
+</div>
+
+<script>
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function fmt(d) {
+  return d.getFullYear()
+    + pad(d.getMonth() + 1)
+    + pad(d.getDate()) + 'T'
+    + pad(d.getHours())
+    + pad(d.getMinutes())
+    + pad(d.getSeconds());
+}
+
+function start() {
+  var now = new Date();
+
+  var r1 = new Date(now.getTime() + 225 * 60 * 1000); // +3h45m
+  var r2 = new Date(now.getTime() + 465 * 60 * 1000); // +7h45m
+
+  var ics =
+    'BEGIN:VCALENDAR\r\n' +
+    'VERSION:2.0\r\n' +
+    'PRODID:-//ParkingFee//CN\r\n' +
+    'CALSCALE:GREGORIAN\r\n' +
+    'METHOD:PUBLISH\r\n' +
+    'X-WR-CALNAME:停车费提醒\r\n' +
+    'X-WR-TIMEZONE:Asia/Shanghai\r\n' +
+
+    'BEGIN:VEVENT\r\n' +
+    'DTSTART:' + fmt(r1) + '\r\n' +
+    'DTEND:' + fmt(new Date(r1.getTime() + 900000)) + '\r\n' +
+    'SUMMARY:缴纳停车费\r\n' +
+    'BEGIN:VALARM\r\n' +
+    'TRIGGER:-PT0M\r\n' +
+    'ACTION:DISPLAY\r\n' +
+    'DESCRIPTION:停车费到期！打开微信小程序缴费\r\n' +
+    'END:VALARM\r\n' +
+    'END:VEVENT\r\n' +
+
+    'BEGIN:VEVENT\r\n' +
+    'DTSTART:' + fmt(r2) + '\r\n' +
+    'DTEND:' + fmt(new Date(r2.getTime() + 900000)) + '\r\n' +
+    'SUMMARY:缴纳停车费\r\n' +
+    'BEGIN:VALARM\r\n' +
+    'TRIGGER:-PT0M\r\n' +
+    'ACTION:DISPLAY\r\n' +
+    'DESCRIPTION:停车费到期！打开微信小程序缴费\r\n' +
+    'END:VALARM\r\n' +
+    'END:VEVENT\r\n' +
+
+    'END:VCALENDAR\r\n';
+
+  var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  window.location.href = URL.createObjectURL(blob);
+}
+</script>
+
+</body>
+</html>
