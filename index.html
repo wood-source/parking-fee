@@ -57,7 +57,7 @@
 
 <div class="hint">
   点击后 <span>自动跳转日历</span> 添加提醒<br>
-  2 条提醒 · 第 3h45m · 第 7h45m
+  3 条提醒 · 2 小时 10 分 · 4 小时 20 分 · 6 小时 30 分
 </div>
 
 <script>
@@ -75,8 +75,9 @@ function fmt(d) {
 function start() {
   var now = new Date();
 
-  var r1 = new Date(now.getTime() + 225 * 60 * 1000); // +3h45m
-  var r2 = new Date(now.getTime() + 465 * 60 * 1000); // +7h45m
+  var r1 = new Date(now.getTime() + 130 * 60 * 1000); // +2h10m
+  var r2 = new Date(now.getTime() + 260 * 60 * 1000); // +4h20m
+  var r3 = new Date(now.getTime() + 390 * 60 * 1000); // +6h30m
 
   var ics =
     'BEGIN:VCALENDAR\r\n' +
@@ -101,6 +102,17 @@ function start() {
     'BEGIN:VEVENT\r\n' +
     'DTSTART:' + fmt(r2) + '\r\n' +
     'DTEND:' + fmt(new Date(r2.getTime() + 900000)) + '\r\n' +
+    'SUMMARY:缴纳停车费\r\n' +
+    'BEGIN:VALARM\r\n' +
+    'TRIGGER:-PT0M\r\n' +
+    'ACTION:DISPLAY\r\n' +
+    'DESCRIPTION:停车费到期！打开微信小程序缴费\r\n' +
+    'END:VALARM\r\n' +
+    'END:VEVENT\r\n' +
+
+    'BEGIN:VEVENT\r\n' +
+    'DTSTART:' + fmt(r3) + '\r\n' +
+    'DTEND:' + fmt(new Date(r3.getTime() + 900000)) + '\r\n' +
     'SUMMARY:缴纳停车费\r\n' +
     'BEGIN:VALARM\r\n' +
     'TRIGGER:-PT0M\r\n' +
