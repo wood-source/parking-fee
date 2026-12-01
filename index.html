@@ -49,11 +49,47 @@
     line-height: 1.6;
   }
   .hint span { color: #34C759; }
+  .time-settings {
+    margin-top: 28px;
+    width: 100%;
+    max-width: 320px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .time-settings input[type="checkbox"] {
+    margin-right: 8px;
+    accent-color: #34C759;
+  }
+  .time-settings p { color: #999; font-size: 14px; }
+  .custom-time { margin-top: 12px; }
+  .custom-time label { display: block; margin-bottom: 6px; }
+  .custom-time input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #666;
+    border-radius: 8px;
+    background: #111;
+    color: #fff;
+    color-scheme: dark;
+    font: inherit;
+    -webkit-user-select: text;
+    user-select: text;
+  }
 </style>
 </head>
 <body>
 
 <button onclick="start()">开始<br>停车</button>
+
+<div class="time-settings">
+  <label><input id="manual-start" type="checkbox" onchange="toggleStartTime()">手动输入停车开始时间</label>
+  <p id="current-time-hint">默认使用系统当前时间</p>
+  <div id="custom-time" class="custom-time" hidden>
+    <label for="parking-start">停车开始时间</label>
+    <input id="parking-start" type="datetime-local" required disabled>
+  </div>
+</div>
 
 <div class="hint">
   点击后 <span>自动跳转日历</span> 添加提醒<br>
@@ -72,8 +108,26 @@ function fmt(d) {
     + pad(d.getSeconds());
 }
 
+function toggleStartTime() {
+  var manual = document.getElementById('manual-start').checked;
+  var input = document.getElementById('parking-start');
+  document.getElementById('custom-time').hidden = !manual;
+  document.getElementById('current-time-hint').hidden = manual;
+  input.disabled = !manual;
+  if (manual && !input.value) {
+    var now = new Date();
+    input.value = now.getFullYear() + '-' + pad(now.getMonth() + 1)
+      + '-' + pad(now.getDate()) + 'T' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+  }
+}
+
 function start() {
   var now = new Date();
+  if (document.getElementById('manual-start').checked) {
+    var input = document.getElementById('parking-start');
+    if (!input.reportValidity()) return;
+    now = new Date(input.value);
+  }
 
   var r1 = new Date(now.getTime() + 130 * 60 * 1000); // +2h10m
   var r2 = new Date(now.getTime() + 260 * 60 * 1000); // +4h20m
@@ -126,6 +180,8 @@ function start() {
   var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
   window.location.href = URL.createObjectURL(blob);
 }
+
+toggleStartTime();
 </script>
 
 </body>
