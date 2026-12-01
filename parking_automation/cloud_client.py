@@ -4,6 +4,7 @@ import logging
 import time
 import urllib.error
 import urllib.request
+import uuid
 
 log = logging.getLogger(__name__)
 
@@ -20,18 +21,28 @@ def request(action, data=None):
         data=json.dumps(data or {}).encode(), headers={'Content-Type':'application/json',
             'OAI-Sites-Authorization':'Bearer '+cfg['cloud_service_token'],
             'Authorization':'Bearer '+cfg['worker_key']}, method='POST')
-    began = time.monotonic()
-    try:
-        with urllib.request.urlopen(req, timeout=25) as response:
-            result = json.load(response)
-        log.info('[CLOUD] operation=%s code=200 duration_ms=%d', action, (time.monotonic()-began)*1000)
-        return result
-    except urllib.error.HTTPError as error:
-        log.exception('[CLOUD] operation=%s code=%d', action, error.code)
-        raise RuntimeError('云端状态更新失败；请核对进度后再执行，禁止直接兑换') from None
-    except Exception:
-        log.exception('[CLOUD] operation=%s transport_failed=true', action)
-        raise
+    for attempt in range(3):
+        began = time.monotonic()
+        try:
+            with urllib.request.urlopen(req, timeout=25) as response:
+                result = json.load(response)
+            log.info('[CLOUD] operation=%s code=200 duration_ms=%d', action, (time.monotonic()-began)*1000)
+            return result
+        except urllib.error.HTTPError as error:
+            if error.code in {500,502,503,504} and attempt<2:
+                log.warning('[CLOUD] operation=%s retry=%d code=%d',action,attempt+1,error.code,exc_info=True)
+                continue
+            log.exception('[CLOUD] operation=%s code=%d', action, error.code)
+            raise RuntimeError('云端状态更新失败；请核对进度后再执行，禁止直接兑换') from None
+        except (urllib.error.URLError,TimeoutError):
+            if attempt<2:
+                log.warning('[CLOUD] operation=%s retry=%d transport_failed=true',action,attempt+1,exc_info=True)
+                continue
+            log.exception('[CLOUD] operation=%s transport_failed=true', action)
+            raise
+        except Exception:
+            log.exception('[CLOUD] operation=%s invalid_response=true', action)
+            raise
 
 
 def mirror(session, job=None, revision=0):
@@ -75,7 +86,7 @@ def sync():
 
 
 def claim():
-    result = request('claim')
+    result = request('claim', {'requestId':str(uuid.uuid4())})
     job = result.get('job')
     if job:
         mirror(result['session'], job, result['revision'])
