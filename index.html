@@ -49,6 +49,7 @@
     line-height: 1.6;
   }
   .hint span { color: #34C759; }
+  .status { margin-top: 16px; max-width: 320px; color: #34C759; line-height: 1.6; }
   .time-settings {
     margin-top: 28px;
     width: 100%;
@@ -93,8 +94,10 @@
 
 <div class="hint">
   点击后 <span>自动跳转日历</span> 添加提醒<br>
-  3 条提醒 · 2 小时 10 分 · 4 小时 20 分 · 6 小时 30 分
+  2 小时 10 分 · 4 小时 20 分 · 6 小时 30 分<br>
+  自动跳过已到期的提醒
 </div>
+<p id="reminder-status" class="status" role="status"></p>
 
 <script>
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -122,16 +125,39 @@ function toggleStartTime() {
 }
 
 function start() {
-  var now = new Date();
+  var currentTime = new Date();
+  var parkingStart = currentTime;
+  var status = document.getElementById('reminder-status');
+  status.textContent = '';
   if (document.getElementById('manual-start').checked) {
     var input = document.getElementById('parking-start');
     if (!input.reportValidity()) return;
-    now = new Date(input.value);
+    parkingStart = new Date(input.value);
   }
 
-  var r1 = new Date(now.getTime() + 130 * 60 * 1000); // +2h10m
-  var r2 = new Date(now.getTime() + 260 * 60 * 1000); // +4h20m
-  var r3 = new Date(now.getTime() + 390 * 60 * 1000); // +6h30m
+  var reminders = [130, 260, 390].map(function(minutes) {
+    return new Date(parkingStart.getTime() + minutes * 60 * 1000);
+  }).filter(function(time) {
+    return time.getTime() > currentTime.getTime();
+  });
+
+  if (reminders.length === 0) {
+    status.textContent = '三次提醒均已到期，无需添加。';
+    return;
+  }
+
+  var events = reminders.map(function(time) {
+    return 'BEGIN:VEVENT\r\n' +
+      'DTSTART:' + fmt(time) + '\r\n' +
+      'DTEND:' + fmt(new Date(time.getTime() + 900000)) + '\r\n' +
+      'SUMMARY:缴纳停车费\r\n' +
+      'BEGIN:VALARM\r\n' +
+      'TRIGGER:-PT0M\r\n' +
+      'ACTION:DISPLAY\r\n' +
+      'DESCRIPTION:停车费到期！打开微信小程序缴费\r\n' +
+      'END:VALARM\r\n' +
+      'END:VEVENT\r\n';
+  }).join('');
 
   var ics =
     'BEGIN:VCALENDAR\r\n' +
@@ -141,42 +167,10 @@ function start() {
     'METHOD:PUBLISH\r\n' +
     'X-WR-CALNAME:停车费提醒\r\n' +
     'X-WR-TIMEZONE:Asia/Shanghai\r\n' +
-
-    'BEGIN:VEVENT\r\n' +
-    'DTSTART:' + fmt(r1) + '\r\n' +
-    'DTEND:' + fmt(new Date(r1.getTime() + 900000)) + '\r\n' +
-    'SUMMARY:缴纳停车费\r\n' +
-    'BEGIN:VALARM\r\n' +
-    'TRIGGER:-PT0M\r\n' +
-    'ACTION:DISPLAY\r\n' +
-    'DESCRIPTION:停车费到期！打开微信小程序缴费\r\n' +
-    'END:VALARM\r\n' +
-    'END:VEVENT\r\n' +
-
-    'BEGIN:VEVENT\r\n' +
-    'DTSTART:' + fmt(r2) + '\r\n' +
-    'DTEND:' + fmt(new Date(r2.getTime() + 900000)) + '\r\n' +
-    'SUMMARY:缴纳停车费\r\n' +
-    'BEGIN:VALARM\r\n' +
-    'TRIGGER:-PT0M\r\n' +
-    'ACTION:DISPLAY\r\n' +
-    'DESCRIPTION:停车费到期！打开微信小程序缴费\r\n' +
-    'END:VALARM\r\n' +
-    'END:VEVENT\r\n' +
-
-    'BEGIN:VEVENT\r\n' +
-    'DTSTART:' + fmt(r3) + '\r\n' +
-    'DTEND:' + fmt(new Date(r3.getTime() + 900000)) + '\r\n' +
-    'SUMMARY:缴纳停车费\r\n' +
-    'BEGIN:VALARM\r\n' +
-    'TRIGGER:-PT0M\r\n' +
-    'ACTION:DISPLAY\r\n' +
-    'DESCRIPTION:停车费到期！打开微信小程序缴费\r\n' +
-    'END:VALARM\r\n' +
-    'END:VEVENT\r\n' +
-
+    events +
     'END:VCALENDAR\r\n';
 
+  status.textContent = '仅生成 ' + reminders.length + ' 条尚未到期的提醒。';
   var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
   window.location.href = URL.createObjectURL(blob);
 }
