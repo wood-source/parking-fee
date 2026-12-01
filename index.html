@@ -2,181 +2,43 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="停车提醒">
+<meta name="apple-mobile-web-app-title" content="停车助手">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>停车费提醒</title>
+<meta name="referrer" content="no-referrer">
+<title>合生汇停车助手</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-    background: #000;
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: 24px;
-    text-align: center;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  button {
-    width: 200px;
-    height: 200px;
-    border-radius: 50%;
-    border: 4px solid #34C759;
-    background: #111;
-    color: #34C759;
-    font-size: 36px;
-    font-weight: 700;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-  }
-  button:active {
-    background: #34C759;
-    color: #000;
-    transform: scale(0.95);
-  }
-  .hint {
-    margin-top: 32px;
-    color: #666;
-    font-size: 15px;
-    line-height: 1.6;
-  }
-  .hint span { color: #34C759; }
-  .status { margin-top: 16px; max-width: 320px; color: #34C759; line-height: 1.6; }
-  .time-settings {
-    margin-top: 28px;
-    width: 100%;
-    max-width: 320px;
-    font-size: 16px;
-    line-height: 1.6;
-  }
-  .time-settings input[type="checkbox"] {
-    margin-right: 8px;
-    accent-color: #34C759;
-  }
-  .time-settings p { color: #999; font-size: 14px; }
-  .custom-time { margin-top: 12px; }
-  .custom-time label { display: block; margin-bottom: 6px; }
-  .custom-time input {
-    width: 100%;
-    min-width: 0;
-    padding: 12px;
-    border: 1px solid #666;
-    border-radius: 8px;
-    background: #111;
-    color: #fff;
-    color-scheme: dark;
-    font: inherit;
-    -webkit-user-select: text;
-    user-select: text;
-  }
+*{box-sizing:border-box}body{margin:0;background:#090b0a;color:#f4f6f4;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;line-height:1.6}
+main{max-width:440px;margin:auto;padding:40px 22px 32px}.eyebrow{color:#55d982;font-size:13px;letter-spacing:.08em}h1{font-size:32px;line-height:1.2;margin:12px 0}p{margin:8px 0;color:#a7b0a9}.intro{margin-bottom:30px}.card{padding:20px;border:1px solid #29332c;border-radius:18px;background:#111713;margin:18px 0}
+label{display:block;font-size:15px;margin-bottom:8px}input{width:100%;min-width:0;padding:14px 10px;border:1px solid #45564a;border-radius:10px;color:#fff;background:#0b100c;font:inherit;color-scheme:dark}button{cursor:pointer;font:inherit;border:0;border-radius:12px;padding:14px 16px;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid #79e79d;outline-offset:3px}button:disabled{opacity:.5;cursor:default}.primary{width:100%;margin-top:20px;background:#55d982;color:#092411;font-weight:650;font-size:18px}.secondary{width:100%;background:transparent;border:1px solid #45564a;color:#d2dcd4;margin-top:12px}.small{font-size:13px;color:#8d9b90}.connection{font-size:13px;display:flex;align-items:center;gap:8px;margin-top:20px}.dot{width:7px;height:7px;border-radius:50%;background:#87918a;flex-shrink:0}.online .dot{background:#55d982}.error{color:#ffb4a6}#message{min-height:26px;font-size:14px;margin-top:14px}ol{list-style:none;padding:0;margin:16px 0 0}li{padding:14px 0;border-bottom:1px solid #29332c;display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:start}li:last-child{border:0}.badge{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#203426;color:#79e79d}.job-time{font-variant-numeric:tabular-nums}.job-note{font-size:12px;color:#94a197;grid-column:2/4}h2{font-size:18px;margin:0}.status-pill{font-size:12px;color:#c0ccc3;padding-top:3px}footer{margin-top:28px;font-size:12px;color:#77837a}a{color:#8ae4a7}#cancel{font-size:14px}.rules{margin-top:20px}.done{color:#79e79d}
 </style>
 </head>
 <body>
-
-<button onclick="start()">开始<br>停车</button>
-
-<div class="time-settings">
-  <label><input id="manual-start" type="checkbox" onchange="toggleStartTime()">手动输入停车开始时间</label>
-  <p id="current-time-hint">默认使用系统当前时间</p>
-  <div id="custom-time" class="custom-time" hidden>
-    <label for="parking-start">停车开始时间</label>
-    <input id="parking-start" type="datetime-local" required disabled>
-  </div>
-</div>
-
-<div class="hint">
-  点击后 <span>自动跳转日历</span> 添加提醒<br>
-  2 小时 10 分 · 4 小时 20 分 · 6 小时 30 分<br>
-  自动跳过已到期的提醒
-</div>
-<p id="reminder-status" class="status" role="status"></p>
-
-<script>
-function pad(n) { return String(n).padStart(2, '0'); }
-
-function fmt(d) {
-  return d.getFullYear()
-    + pad(d.getMonth() + 1)
-    + pad(d.getDate()) + 'T'
-    + pad(d.getHours())
-    + pad(d.getMinutes())
-    + pad(d.getSeconds());
-}
-
-function toggleStartTime() {
-  var manual = document.getElementById('manual-start').checked;
-  var input = document.getElementById('parking-start');
-  document.getElementById('custom-time').hidden = !manual;
-  document.getElementById('current-time-hint').hidden = manual;
-  input.disabled = !manual;
-  if (manual && !input.value) {
-    var now = new Date();
-    input.value = now.getFullYear() + '-' + pad(now.getMonth() + 1)
-      + '-' + pad(now.getDate()) + 'T' + pad(now.getHours()) + ':' + pad(now.getMinutes());
-  }
-}
-
-function start() {
-  var currentTime = new Date();
-  var parkingStart = currentTime;
-  var status = document.getElementById('reminder-status');
-  status.textContent = '';
-  if (document.getElementById('manual-start').checked) {
-    var input = document.getElementById('parking-start');
-    if (!input.reportValidity()) return;
-    parkingStart = new Date(input.value);
-  }
-
-  var reminders = [130, 260, 390].map(function(minutes) {
-    return new Date(parkingStart.getTime() + minutes * 60 * 1000);
-  }).filter(function(time) {
-    return time.getTime() > currentTime.getTime();
-  });
-
-  if (reminders.length === 0) {
-    status.textContent = '三次提醒均已到期，无需添加。';
-    return;
-  }
-
-  var events = reminders.map(function(time) {
-    return 'BEGIN:VEVENT\r\n' +
-      'DTSTART:' + fmt(time) + '\r\n' +
-      'DTEND:' + fmt(new Date(time.getTime() + 900000)) + '\r\n' +
-      'SUMMARY:缴纳停车费\r\n' +
-      'BEGIN:VALARM\r\n' +
-      'TRIGGER:-PT0M\r\n' +
-      'ACTION:DISPLAY\r\n' +
-      'DESCRIPTION:停车费到期！打开微信小程序缴费\r\n' +
-      'END:VALARM\r\n' +
-      'END:VEVENT\r\n';
-  }).join('');
-
-  var ics =
-    'BEGIN:VCALENDAR\r\n' +
-    'VERSION:2.0\r\n' +
-    'PRODID:-//ParkingFee//CN\r\n' +
-    'CALSCALE:GREGORIAN\r\n' +
-    'METHOD:PUBLISH\r\n' +
-    'X-WR-CALNAME:停车费提醒\r\n' +
-    'X-WR-TIMEZONE:Asia/Shanghai\r\n' +
-    events +
-    'END:VCALENDAR\r\n';
-
-  status.textContent = '仅生成 ' + reminders.length + ' 条尚未到期的提醒。';
-  var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-  window.location.href = URL.createObjectURL(blob);
-}
-
-toggleStartTime();
-</script>
-
+<main>
+  <div class="eyebrow">北京超级合生汇</div>
+  <h1>确认时间，停车交给我</h1>
+  <p class="intro">这一趟停车，依次使用 A、B、C 兑换<br>每次 2 小时的免费停车权益。</p>
+  <section class="card" aria-label="确认入场时间">
+    <label for="parking-start">实际入场时间 · 北京时间</label>
+    <input id="parking-start" type="datetime-local" required aria-describedby="start-help">
+    <p id="start-help" class="small">默认填入当前时间，也可以补录。</p>
+    <button class="primary" id="confirm" disabled>确认入场，安排兑换</button>
+    <div id="connection" class="connection"><span class="dot"></span><span id="connection-text">正在连接云端停车待办…</span></div>
+    <p id="message" role="status" aria-live="polite"></p>
+  </section>
+  <section class="card" id="trip" hidden aria-label="本次停车进度">
+    <h2>本次停车</h2><p id="trip-start" class="small"></p>
+    <ol id="jobs"></ol>
+    <p id="exit-status" role="status" aria-live="polite"></p>
+    <button class="primary" id="cancel" hidden>离场，最后兑换并核验费用</button>
+    <p class="small">请在车辆出场前点击。等待显示“已确认应付0元”，并在注明的时限内出场；点击按钮不等于已免单。</p>
+  </section>
+  <p class="small rules">A：入场后 2小时10分<br>B：入场后 4小时20分<br>C：入场后 6小时30分</p>
+  <p class="small">仅在你确认入场后执行，不按天重复。权益能否使用以商场规则和实际停车记录为准。</p>
+  <button class="secondary" id="calendar">仅添加日历提醒</button>
+  <footer>手机确认时 Mac 可离线，任务先保存在云端。<br>请在兑换前开机并登录 Mac、联网；上线后自动接收。<br>错过超过 10 分钟的时段会标记未兑换，后续时段继续。</footer>
+</main>
+<script src="parking.js" defer></script>
 </body>
 </html>
